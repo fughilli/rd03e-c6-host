@@ -1,0 +1,28 @@
+"""ESP32-C6 host firmware for the Ai-Thinker Rd-03E 24 GHz radar module.
+
+Phase 1 is a transparent UART<->USB serial bridge between a PC and the Rd-03E's
+J2 UART, so the module's Ai-Thinker protocol can be driven from the host while
+the full application (radar config + report parsing on the C6) is built out.
+
+Reuses github.com/fughilli/embedded (bzlmod module `firmware`) for the ESP32-C6
+Arduino toolchain, the //platforms:esp32c6 platform, the firmware_binary
+packager and the esptool flash rule — referenced as @firmware//... (same pattern
+as fughilli/tentacle_lamp).
+"""
+
+module(
+    name = "rd03e_c6_host",
+    version = "0.0.0",
+    compatibility_level = 1,
+)
+
+bazel_dep(name = "rules_cc", version = "0.2.22")
+
+# The embedded firmware infra (ESP32-C6 arduino core, cc_toolchain, platforms,
+# firmware_binary, esptool_flash). Pinned to master.
+bazel_dep(name = "firmware", version = "0.0.0")
+git_override(
+    module_name = "firmware",
+    remote = "https://github.com/fughilli/embedded",
+    commit = "0ea4759ad7d70f4ce563b3f3c8ca0113ff2b887d",
+)

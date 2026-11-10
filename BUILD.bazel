@@ -1,0 +1,33 @@
+# ESP32-C6 Rd-03E serial-bridge firmware.
+#
+#   bazel build //:esp32c6                 # -> esp32c6.bin (flashable image)
+#   bazel run   //:flash -- --port /dev/ttyACM0   # esptool flash over USB
+#
+# The board-agnostic cc_binary is retargeted + packaged for the C6 by
+# firmware_binary (platform transition), then esptool_flash runs the tool.
+load("@firmware//rules:firmware.bzl", "firmware_binary")
+load("@firmware//rules:flash.bzl", "esptool_flash")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_binary(
+    name = "bridge",
+    srcs = ["bridge.cpp"],
+    # Only built via firmware_binary's board transition; skipped off a board.
+    target_compatible_with = select({
+        "@firmware//platforms:is_esp32c6": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = ["@firmware//libs/board"],  # Arduino core (setup/loop entry) + LED
+)
+
+firmware_binary(
+    name = "esp32c6",
+    binary = ":bridge",
+    board = "esp32c6",
+)
+
+esptool_flash(
+    name = "flash",
+    app = ":esp32c6",
+)
