@@ -27,6 +27,58 @@ firmware_binary(
     board = "esp32c6",
 )
 
+# Bring-up diagnostic (human-readable status over USB CDC), same board as the
+# bridge so only the app image differs.
+cc_binary(
+    name = "diag",
+    srcs = ["diag.cpp"],
+    target_compatible_with = select({
+        "@firmware//platforms:is_esp32c6": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = ["@firmware//libs/board"],
+)
+
+firmware_binary(
+    name = "esp32c6_diag",
+    binary = ":diag",
+    board = "esp32c6",
+)
+
+# Command probe: transmits the Ai-Thinker handshake, dumps raw RX.
+cc_binary(
+    name = "probe",
+    srcs = ["probe.cpp"],
+    target_compatible_with = select({
+        "@firmware//platforms:is_esp32c6": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = ["@firmware//libs/board"],
+)
+
+firmware_binary(
+    name = "esp32c6_probe",
+    binary = ":probe",
+    board = "esp32c6",
+)
+
+# Listen-only capture (never transmits; parses both frame types on-device).
+cc_binary(
+    name = "listen",
+    srcs = ["listen.cpp"],
+    target_compatible_with = select({
+        "@firmware//platforms:is_esp32c6": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = ["@firmware//libs/board"],
+)
+
+firmware_binary(
+    name = "esp32c6_listen",
+    binary = ":listen",
+    board = "esp32c6",
+)
+
 esptool_flash(
     name = "flash",
     app = ":esp32c6",
